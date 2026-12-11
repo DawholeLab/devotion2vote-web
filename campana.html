@@ -1011,6 +1011,9 @@ let TOK=null,YO=null;
   document.title='Mi campaña '+ID.partido+' · Devotion2Vote';
   const MESES=['','enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   const nomOla=o=>{if(!o||!/^\d{4}-\d{2}/.test(o)) return String(o||'—'); const [y,m]=o.split('-');const b=/b$/.test(o);return MESES[+m.slice(0,2)].charAt(0).toUpperCase()+MESES[+m.slice(0,2)].slice(1)+(b?' (2ª)':'')+' '+y};
+  try{ const uo=(DATA.olas||[]).filter(o=>/^\d{4}-\d{2}/.test(o)).sort().pop(); const en=((DATA.fuentes||{}).encuestas||[]).find(e=>e.ola===uo); const fr=document.querySelector('[data-ficha="ref"]');
+    if(uo&&fr){ const n=en&&en.n?en.n:(DATA.aprob&&DATA.aprob[uo]&&DATA.aprob[uo].n)||(DATA.intencion&&DATA.intencion[uo]&&DATA.intencion[uo].n); const np=en&&en.indice?Object.keys(en.indice).length:null;
+      fr.textContent=nomOla(uo)+(n?' · '+n.toLocaleString('es-ES')+' entrevistas':'')+(en&&en.variables?' · '+en.variables+' variables':'')+(np?' · '+np+' preguntas reconocidas':'')+(en&&en.campo?' · campo desde el '+String(en.campo).slice(8,10).replace(/^0/,'')+' de '+MESES[+String(en.campo).slice(5,7)]:''); } }catch(e){}
   const nomCorto=o=>{const [y,m]=o.split('-');return MESES[+m.slice(0,2)].slice(0,3)+(/b$/.test(o)?'b':'')+' '+y.slice(2)};
   const fmt=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
   const pct=n=>(n==null?'—':n.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})+' %');
@@ -1654,8 +1657,11 @@ let TOK=null,YO=null;
     document.getElementById('cruce-pendiente').hidden=listo;
   }
   const pedir=document.getElementById('pedir');
+  const queInf=()=>(document.querySelector('#p-informes .chips .chip.on')||{}).textContent||'Públicos objetivo';
+  const rotulaPedir=()=>{pedir.textContent='Pedir «'+queInf()+'» de '+nomOla(ULT).toLowerCase();};
+  document.querySelectorAll('#p-informes .chips .chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('#p-informes .chips .chip').forEach(x=>x.classList.toggle('on',x===c)); pedir.disabled=false; pedir.style.opacity=1; rotulaPedir();}));
   pedir.addEventListener('click',async()=>{
-    const que=(document.querySelector('.pantalla#informes .chips .chip.on, #informes .chip.on')||{}).textContent||'Públicos objetivo';
+    const que=queInf();
     pedir.disabled=true;pedir.style.opacity=.6;pedir.textContent='Enviando…';
     if(SITIO&&TOK){
       try{
@@ -1669,15 +1675,20 @@ let TOK=null,YO=null;
   const solCont=document.getElementById('sol-nueva').parentElement;
   const ESTADO={recibida:['prep','Recibida'],preparando:['prep','Preparando'],lista:['listo','Listo'],descartada:['prep','Sin curso']};
   function pintaSolicitudes(){
-    if(!SITIO||!SALA||!SALA.solicitudes||!SALA.solicitudes.length) return;
+    if(!SITIO) return; const sols=(SALA&&SALA.solicitudes)||[];
     const cont=solCont;
-    cont.querySelectorAll('.solicitud, .sin-sol').forEach(x=>{if(x.id!=='sol-nueva')x.remove();});
-    SALA.solicitudes.filter(x=>x.estado!=='lista').forEach(x=>{const e=ESTADO[x.estado]||ESTADO.recibida; const d=document.createElement('div');d.className='solicitud';
+    cont.querySelectorAll('.solicitud, .sin-sol').forEach(x=>x.remove());
+    const entCard=[...document.querySelectorAll('#p-informes .card')].find(c=>(c.querySelector('.lab')||{}).textContent==='Entregados');
+    if(entCard){ entCard.querySelectorAll('.solicitud, .sin-sol').forEach(x=>x.remove()); const listas=sols.filter(x=>x.estado==='lista');
+      listas.forEach(x=>{const d=document.createElement('div');d.className='solicitud';d.innerHTML='<div class="l"><b></b><span class="estado listo">Listo</span></div><span class="small mut">Entregado el '+String(x.actualizado||x.creado).replace('T',' ').slice(0,16)+(x.nota?' · ':'')+'</span>'; d.querySelector('b').textContent=x.titulo; if(x.nota) d.querySelector('.small').append(x.nota); entCard.appendChild(d);});
+      if(!listas.length){const d=document.createElement('div');d.className='small mut sin-sol';d.textContent='Todavía no hay informes entregados en esta sala. Los que pida aparecerán aquí cuando estén listos.';entCard.appendChild(d);} }
+    const SALA_SOLS=sols;
+    SALA_SOLS.filter(x=>x.estado!=='lista'&&x.estado!=='descartada').forEach(x=>{const e=ESTADO[x.estado]||ESTADO.recibida; const d=document.createElement('div');d.className='solicitud';
       d.innerHTML='<div class="l"><b></b><span class="estado '+e[0]+'">'+e[1]+'</span></div><span class="small mut">Pedido el '+x.creado.replace('T',' ')+' por '+x.usuario+(x.nota?' · '+x.nota:'')+'</span>';
       d.querySelector('b').textContent=x.titulo; cont.appendChild(d);});
     if(!cont.querySelector('.solicitud:not([hidden])')){const d=document.createElement('div');d.className='small mut sin-sol';d.textContent='Nada en preparación.';cont.appendChild(d);}
   }
-  pintaSolicitudes();
+  pintaSolicitudes(); if(SITIO) rotulaPedir();
 
   /* ---------- SEGMENTACIÓN (p08 públicos + p09 subgrupos, aprobados) ---------- */
   seguro('segmentación',()=>{
