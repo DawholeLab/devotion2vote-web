@@ -268,6 +268,18 @@ td .celda{display:inline-block;min-width:44px;padding:2px 6px;border-radius:5px}
 .msg.yo .f{color:rgba(251,248,244,.7)}
 .msg .acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .msg .acc button{font-size:13px;font-weight:600;color:var(--acc2);border:1px solid var(--acc2);border-radius:999px;padding:5px 12px;min-height:32px}
+.msg b{font-weight:700}.msg code{font-family:inherit;background:rgba(0,0,0,.06);padding:0 4px;border-radius:4px}
+.msg .li{padding-left:2px}.msg .h{font-weight:700;margin:6px 0 2px}
+.msg table.dt{border-collapse:collapse;margin:6px 0;font-size:13.5px;max-width:100%;display:block;overflow:auto}
+.msg table.dt th,.msg table.dt td{border:1px solid var(--linea);padding:4px 8px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+.msg table.dt th{background:rgba(0,0,0,.04);font-weight:700}
+.msg .graf{margin:8px 0 2px;background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:8px 6px 4px}
+.msg .graf svg{width:100%;height:auto;display:block}.msg .graf .gt{font-size:12.5px;font-weight:700;fill:var(--ink)}.msg .graf .gg{stroke:var(--linea);stroke-width:1}
+.msg .graf .gy{font-size:9.5px;fill:var(--mut);text-anchor:end}.msg .graf .gx{font-size:9.5px;fill:var(--mut);text-anchor:middle}.msg .graf .gv{font-size:9.5px;fill:var(--ink);text-anchor:middle;font-weight:600}
+.msg .graf .ley{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut);padding:6px 6px 2px}.msg .graf .ley i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.msg .graf small{display:block;color:var(--mut);font-size:11.5px;padding:2px 6px 2px}
+.msg .vio{display:block;font-size:12px;color:var(--mut);margin-top:6px;font-style:italic}
+.msg.destacado{border-left:3px solid var(--acc2)}
 .sug{display:flex;flex-direction:column;gap:6px}
 .sug button{text-align:left;border:1px solid var(--linea);border-radius:12px;padding:10px 14px;font-size:14.5px;min-height:44px;background:var(--panel)}
 .sug button:hover{border-color:var(--acc2)}
@@ -794,7 +806,7 @@ td .celda{display:inline-block;min-width:44px;padding:2px 6px;border-radius:5px}
       <button data-q="¿Quién debería ser el candidato del PRM?">¿Quién debería ser el candidato del PRM?</button>
     </div>
   </div>
-  <form class="entrada" id="form-dante"><input id="dante-in" placeholder="Pregunte a DANTE…" autocomplete="off" aria-label="Pregunte a DANTE"><button type="submit" aria-label="Enviar">↑</button></form>
+  <form class="entrada" id="form-dante"><input id="dante-in" placeholder="Pregunte a DANTE: cifras, gráficos, comparaciones, territorio…" autocomplete="off" aria-label="Pregunte a DANTE"><button type="submit" aria-label="Enviar">↑</button></form>
 </div>
 
 <div class="hoja ficha" id="hoja-perfiles" role="dialog" aria-label="Perfiles electorales">
@@ -1784,34 +1796,112 @@ let TOK=null,YO=null;
     [/.*/,'Esa pregunta no puedo responderla con las encuestas disponibles. Puedo dar cualquier cifra del estudio, hacer un gráfico o pedir un informe.','',['Ver evolución']]
   ].filter(r=>r[1]);
   const hilo=document.getElementById('hilo');
-  function pintaRespuesta(texto,fuente,acciones){
-    const d=document.createElement('div');d.className='msg d';d.textContent=texto;
+  /* ===== DANTE del cliente a su mejor estado (12-dic-2026) =====
+     El motor le da ojos completos sobre esta sala; aquí se pintan sus respuestas con formato, sus gráficos y sus botones
+     «Ver en la sala» (que abren la pantalla exacta), y el saludo trae «Lo que destaca hoy». Sin conexión al motor, quedan
+     las respuestas de muestra de siempre. */
+  const SUG_PANTALLA={
+    hoy:['¿Qué destaca en la última encuesta?','¿Cómo ha evolucionado la aprobación del gobierno?','¿Cuál es la estimación electoral hoy y cómo se mueve?'],
+    evolucion:['Resuma la tendencia de la estimación electoral en los últimos doce meses','¿En qué encuesta tocó techo la aprobación y en cuál tocó suelo?','Compare la última encuesta con la anterior'],
+    flujos:['¿Qué hacen hoy los votantes de la última elección?','¿De dónde viene el voto del candidato y a dónde se le fuga?','¿Cuánto vale cada origen en electores?'],
+    territorio:['¿En qué regiones es más fuerte el partido y en cuáles más débil?','¿Qué provincias destacan en la última encuesta?','¿Dónde está la mayor diferencia entre intención y estimación?'],
+    partido:['¿Cómo está la imagen de las figuras del partido?','¿Quién lidera las internas y con cuánta ventaja?','¿Cómo se compara el partido con los demás?'],
+    segmentacion:['¿Cuántos electores tiene cada público objetivo del candidato?','¿Quiénes son los votantes a conquistar y qué les mueve?','¿A dónde podría irse el voto a retener?'],
+    locus:['¿Qué tipos LOCUS predominan y qué significan?','¿Cómo votan los Preservadores y los Transformadores?','¿Qué tipo LOCUS pesa más en el voto del candidato?'],
+    fuentes:['¿Qué encuestas tiene la sala y cuántas entrevistas cada una?','¿A qué urna oficial se ancla la estimación?','¿Qué preguntas tiene la última encuesta?'],
+    informes:['Quiero un informe a medida de la última encuesta','¿Qué puedo pedir desde aquí?','Prepare un resumen ejecutivo para la dirección del partido'],
+  };
+  let DESTACADO=null;
+  function pantallaActual(){const a=document.querySelector('.pantalla.activa');return a?a.id.replace('p-',''):'hoy';}
+  function pintaSugerencias(){const sg=document.getElementById('sug');if(!sg)return;const qs=SUG_PANTALLA[pantallaActual()]||SUG_PANTALLA.hoy;sg.innerHTML=qs.map(q=>`<button data-q="${q.replace(/"/g,'&quot;')}">${q}</button>`).join('');sg.hidden=false;hilo.appendChild(sg);}
+  async function saludoDante(){
+    if(!(SITIO&&TOK)||DESTACADO!==null)return;
+    DESTACADO='';
+    try{const r=await fetch(API+'/dv/campana/dante/destacado?ambito='+encodeURIComponent((SALA&&SALA.ambito)||''),{headers:{'Authorization':'Bearer '+TOK}});
+      const j=await r.json(); if(r.ok&&j.texto&&!/^\[simulado\]/.test(j.texto)){DESTACADO=j.texto;const d=document.createElement('div');d.className='msg d destacado';d.innerHTML='<span class="h">Lo que destaca hoy</span>'+md(j.texto);
+        const first=hilo.querySelector('.msg.d');if(first&&first.nextSibling)hilo.insertBefore(d,first.nextSibling);else hilo.appendChild(d);pintaSugerencias();}
+    }catch(e){}
+  }
+  const _abrirOrig=abrir;
+  abrir=function(id){_abrirOrig(id);if(id==='dante'){pintaSugerencias();saludoDante();setTimeout(()=>{hilo.scrollTop=hilo.scrollHeight},50);}};
+  /* texto de DANTE → HTML: negritas, listas, títulos y tablas en tubería */
+  const escH=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function md(t){
+    const L=String(t||'').split('\n');let out=[],tab=[];
+    const inl=x=>escH(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+    const cierra=()=>{if(!tab.length)return;const filas=tab.filter(l=>!/^\s*\|?\s*:?-{2,}/.test(l)).map(l=>l.replace(/^\s*\|/,'').replace(/\|\s*$/,'').split('|').map(c=>c.trim()));
+      out.push('<table class="dt">'+filas.map((f,i)=>'<tr>'+f.map(c=>(i?'<td>':'<th>')+inl(c)+(i?'</td>':'</th>')).join('')+'</tr>').join('')+'</table>');tab=[];};
+    for(const l of L){if(/^\s*\|.*\|\s*$/.test(l)){tab.push(l);continue}cierra();
+      if(/^\s*[-•*]\s+/.test(l))out.push('<div class="li">• '+inl(l.replace(/^\s*[-•*]\s+/,''))+'</div>');
+      else if(/^\s*\d+[.)]\s+/.test(l))out.push('<div class="li">'+inl(l)+'</div>');
+      else if(/^#{1,3}\s+/.test(l))out.push('<div class="h">'+inl(l.replace(/^#{1,3}\s+/,''))+'</div>');
+      else if(l.trim()==='')out.push('<div style="height:6px"></div>');
+      else out.push('<div>'+inl(l)+'</div>');}
+    cierra();return out.join('');
+  }
+  /* gráfico dentro de la conversación: líneas, barras o apiladas; color de identidad por clave */
+  function grafDante(g){
+    if(!g||!g.categorias||!g.series)return '';
+    const W=560,H=300,ml=44,mr=14,mt=30,mb=56,iw=W-ml-mr,ih=H-mt-mb,cats=g.categorias,ser=g.series;
+    const PAL=['#2F6F73','#B8651B','#4C5FD5','#B3392F','#7A5AA8','#2F7D4A','#C9922A','#5A6B7B'];
+    const col=(s,i)=>{try{if(s.clave){const c=colorDe(s.clave);if(c&&!/var\(/.test(c))return c;}}catch(e){}return PAL[i%PAL.length];};
+    let max=0;if(g.tipo==='apiladas'){cats.forEach((c,j)=>{max=Math.max(max,ser.reduce((a,s)=>a+((s.valores||[])[j]||0),0))})}else ser.forEach(s=>(s.valores||[]).forEach(v=>{if(v!=null)max=Math.max(max,v)}));
+    if(!(max>0))max=1;max*=1.1;const y=v=>mt+ih-(v/max)*ih;
+    let svg=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escH(g.titulo||'')}"><text x="${ml}" y="16" class="gt">${escH(g.titulo||'')}</text>`;
+    for(let k=0;k<=4;k++){const v=max*k/4;svg+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" class="gg"/><text x="${ml-5}" y="${y(v)+3}" class="gy">${Math.round(v*10)/10}</text>`;}
+    const n=cats.length,bw=iw/Math.max(1,n),paso=Math.ceil(n/12);
+    cats.forEach((c,j)=>{if(j%paso&&j!==n-1)return;const x=ml+bw*j+bw/2;svg+=`<text x="${x}" y="${H-mb+16}" class="gx" transform="rotate(${n>8?-35:0} ${x} ${H-mb+16})">${escH(String(c).slice(0,16))}</text>`;});
+    if(g.tipo==='lineas'){ser.forEach((s,i)=>{const pts=(s.valores||[]).map((v,j)=>v==null?null:[ml+bw*j+bw/2,y(v)]).filter(Boolean);svg+=`<polyline fill="none" stroke="${col(s,i)}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;pts.forEach((p,k)=>{svg+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${col(s,i)}"/>`;});
+        const u=pts[pts.length-1];const uv=(s.valores||[]).filter(v=>v!=null).pop();if(u&&uv!=null)svg+=`<text x="${u[0]}" y="${u[1]-8}" class="gv">${Math.round(uv*10)/10}${escH(g.unidad||'')}</text>`;});}
+    else if(g.tipo==='apiladas'){cats.forEach((c,j)=>{let ac=0;ser.forEach((s,i)=>{const v=(s.valores||[])[j]||0;const y0=y(ac+v),y1=y(ac);svg+=`<rect x="${ml+bw*j+bw*0.2}" y="${y0}" width="${bw*0.6}" height="${Math.max(0,y1-y0)}" fill="${col(s,i)}" rx="2"/>`;ac+=v;});});}
+    else{const m=ser.length,w=bw*0.8/Math.max(1,m);cats.forEach((c,j)=>ser.forEach((s,i)=>{const v=(s.valores||[])[j];if(v==null)return;const x=ml+bw*j+bw*0.1+w*i;svg+=`<rect x="${x}" y="${y(v)}" width="${w*0.92}" height="${mt+ih-y(v)}" fill="${col(s,i)}" rx="3"/>`+(m*n<=18?`<text x="${x+w*0.46}" y="${y(v)-4}" class="gv">${Math.round(v*10)/10}${escH(g.unidad||'')}</text>`:'');}));}
+    svg+='</svg>';
+    const ley=ser.length>1?'<div class="ley">'+ser.map((s,i)=>`<span><i style="background:${col(s,i)}"></i>${escH(s.nombre)}</span>`).join('')+'</div>':'';
+    return '<div class="graf">'+svg+ley+(g.nota?'<small>'+escH(g.nota)+'</small>':'')+'</div>';
+  }
+  /* «Ver en la sala»: la pantalla exacta, con la serie o la encuesta que DANTE indica */
+  function irDesdeDante(a){
+    cerrar();
+    const p=a.pantalla||'hoy';
+    if(!document.getElementById('p-'+p)){ir('hoy');return;}
+    ir(p);
+    try{
+      if(p==='evolucion'&&a.serie&&typeof setSerie==='function')setSerie(a.serie);
+      if(p==='flujos'&&a.ola&&typeof OLAS_T!=='undefined'){const k=OLAS_T.indexOf(a.ola);if(k>=0){ti=k;destSel=null;const r=document.getElementById('tr-range');if(r)r.value=k;sankey();}}
+    }catch(e){}
+  }
+  function pintaRespuesta(texto,fuente,acciones,extra){
+    const d=document.createElement('div');d.className='msg d';d.innerHTML=md(texto);
+    (extra&&extra.acciones||[]).forEach(a=>{
+      if(a.tipo==='grafico')d.insertAdjacentHTML('beforeend',grafDante(a.grafico));
+      if(a.tipo==='solicitud'){const f=document.createElement('span');f.className='f';f.textContent='Solicitud registrada: '+a.titulo+' (nº '+a.id+'). La dirección la atenderá.';d.appendChild(f);}
+    });
     if(fuente){const f=document.createElement('span');f.className='f';f.textContent='Fuente: '+fuente;d.appendChild(f);}
-    if(acciones&&acciones.length){const a=document.createElement('div');a.className='acc';acciones.forEach(t=>{const b=document.createElement('button');b.textContent=t;
-      b.addEventListener('click',()=>{cerrar(); if(/territorio/i.test(t))ir('territorio'); else if(/evoluci/i.test(t))ir('evolucion'); else if(/transfer/i.test(t))ir('flujos'); else if(/partido/i.test(t))ir('partido'); else ir('informes');});a.appendChild(b)});d.appendChild(a);}
-    hilo.appendChild(d);hilo.scrollTop=hilo.scrollHeight;
+    if(extra&&extra.consulto&&extra.consulto.length){const v=document.createElement('span');v.className='vio';const nom={serie:'la serie',transferencias:'las transferencias',territorio:'el territorio',segmentacion:'la segmentación',locus:'LOCUS',fuentes:'las fuentes',comparar:'dos encuestas'};
+      const vis=[...new Set(extra.consulto.map(x=>nom[x]).filter(Boolean))];if(vis.length)v.textContent='DANTE consultó '+vis.join(', ')+'.';d.appendChild(v);}
+    const botones=[];
+    (extra&&extra.acciones||[]).forEach(a=>{if(a.tipo==='abrir')botones.push(['Ver en la sala → '+(a.nombre||a.pantalla),()=>irDesdeDante(a)]);});
+    (acciones||[]).forEach(t=>botones.push([t,()=>{cerrar(); if(/territorio/i.test(t))ir('territorio'); else if(/evoluci/i.test(t))ir('evolucion'); else if(/transfer/i.test(t))ir('flujos'); else if(/partido/i.test(t))ir('partido'); else ir('informes');}]));
+    if(botones.length){const a=document.createElement('div');a.className='acc';botones.forEach(([t,fn])=>{const b=document.createElement('button');b.textContent=t;b.addEventListener('click',fn);a.appendChild(b);});d.appendChild(a);}
+    hilo.appendChild(d);pintaSugerencias();hilo.scrollTop=hilo.scrollHeight;
   }
   async function preguntarMotor(q){
-    const esp=document.createElement('div');esp.className='msg d mut';esp.textContent='DANTE está mirando los datos…';hilo.appendChild(esp);hilo.scrollTop=hilo.scrollHeight;
+    const esp=document.createElement('div');esp.className='msg d mut';esp.textContent='DANTE está mirando los datos de la sala…';hilo.appendChild(esp);hilo.scrollTop=hilo.scrollHeight;
     try{
-      const r=await fetch(API+'/dv/campana/dante',{method:'POST',headers:{'Authorization':'Bearer '+TOK,'Content-Type':'application/json'},body:JSON.stringify({ambito:SALA&&SALA.ambito,pregunta:q,contexto:document.getElementById('dante-ctx').textContent})});
+      const r=await fetch(API+'/dv/campana/dante',{method:'POST',headers:{'Authorization':'Bearer '+TOK,'Content-Type':'application/json'},body:JSON.stringify({ambito:SALA&&SALA.ambito,pregunta:q,contexto:document.getElementById('dante-ctx').textContent.replace(/^Mirando:\s*/,'')})});
       let j=null; try{j=await r.json()}catch(x){}
       esp.remove();
       if(r.status===429){pintaRespuesta((j&&j.detail)||'Se agotaron las preguntas del mes.',null,[]);return;}
       if(!r.ok||!j||j.simulado) throw new Error((j&&j.detail)||'sin respuesta');
-      pintaRespuesta(j.respuesta,j.fuente+(j.cupo?' · pregunta '+j.usadas+' de '+j.cupo+' este mes':''),[]);
+      pintaRespuesta(j.respuesta,j.fuente+(j.cupo?' · pregunta '+j.usadas+' de '+j.cupo+' este mes':''),[],j);
     }catch(e){ esp.remove(); const r=respuestas.find(x=>x[0].test(q)); pintaRespuesta(r[1],r[2],r[3]); }
   }
   function preguntar(q){
-    document.getElementById('sug').hidden=true;
+    const sg=document.getElementById('sug');if(sg)sg.hidden=true;
     const yo=document.createElement('div');yo.className='msg yo';yo.textContent=q;hilo.appendChild(yo);
     if(SITIO&&TOK){preguntarMotor(q);return;}
     const r=respuestas.find(x=>x[0].test(q));
-    const d=document.createElement('div');d.className='msg d';d.textContent=r[1];
-    if(r[2]){const f=document.createElement('span');f.className='f';f.textContent='Fuente: '+r[2];d.appendChild(f);}
-    if(r[3].length){const a=document.createElement('div');a.className='acc';r[3].forEach(t=>{const b=document.createElement('button');b.textContent=t;
-      b.addEventListener('click',()=>{cerrar(); if(/territorio/i.test(t))ir('territorio'); else if(/evoluci/i.test(t))ir('evolucion'); else if(/transfer/i.test(t))ir('flujos'); else if(/partido/i.test(t))ir('partido'); else ir('informes');});a.appendChild(b)});d.appendChild(a);}
-    setTimeout(()=>{hilo.appendChild(d);hilo.scrollTop=hilo.scrollHeight;},350);
+    setTimeout(()=>pintaRespuesta(r[1],r[2],r[3]),350);
     hilo.scrollTop=hilo.scrollHeight;
   }
   document.getElementById('form-dante').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('dante-in');if(i.value.trim()){preguntar(i.value.trim());i.value='';}});
