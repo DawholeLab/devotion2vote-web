@@ -851,7 +851,15 @@ let TOK=null,YO=null;
   /* ---------- acceso (solo en el sitio) ---------- */
   const acc=document.getElementById('acceso'), app=document.getElementById('app'), msg=document.getElementById('amsg');
   if(SITIO){
-    let AMB=null; try{TOK=sessionStorage.getItem('d2v_ctok');YO=JSON.parse(sessionStorage.getItem('d2v_cyo')||'null');AMB=sessionStorage.getItem('d2v_amb')||null}catch(e){}
+    let AMB=null;
+    // entrada directa por enlace de invitación (campana.html?entrar=<credencial>&como=<nombre>): válido mientras dure su ventana de horas
+    try{ const qs=new URLSearchParams(location.search); const inv=qs.get('entrar'); if(inv){ const pl=JSON.parse(decodeURIComponent(escape(atob(inv.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
+      if(pl.exp*1000>Date.now()){ TOK=inv; YO={usuario:pl.sub,rol:pl.rol||'cliente',nombre:qs.get('como')||'Invitado',ambito:pl.amb||null}; AMB=pl.amb||null;
+        try{sessionStorage.setItem('d2v_ctok',TOK);sessionStorage.setItem('d2v_cyo',JSON.stringify(YO)); if(AMB) sessionStorage.setItem('d2v_amb',AMB);}catch(e){} }
+      else { window.__invCaducada=true; }
+      history.replaceState(null,'',location.pathname); } }catch(e){}
+    try{TOK=TOK||sessionStorage.getItem('d2v_ctok');YO=YO||JSON.parse(sessionStorage.getItem('d2v_cyo')||'null');AMB=AMB||sessionStorage.getItem('d2v_amb')||null}catch(e){}
+    if(window.__invCaducada){ setTimeout(()=>{const m=document.getElementById('pmsg')||document.getElementById('amsg'); if(m) m.textContent='Este enlace de invitación ya caducó. Pida a Devotion2Vote uno nuevo.';},300); }
     document.getElementById('salir').hidden=false;
     const portal=document.getElementById('portal'), form=document.getElementById('form-acceso'), pmsg=document.getElementById('pmsg');
     let PAISES=[];
@@ -925,6 +933,7 @@ let TOK=null,YO=null;
       }catch(err){
         let m=err.message||'';
         if(/Failed to fetch|NetworkError|Load failed/i.test(m)) m='El sistema se está poniendo en marcha (1-3 minutos). Espere un momento y pulse Entrar otra vez.';
+        else if(/caducado/i.test(m)) {}   // el motor ya explica que la ventana de acceso terminó
         else if(/401|Incorrect|credencial|denegado/i.test(m)) m='Usuario o clave incorrectos. Revise mayúsculas y minúsculas.';
         msg.textContent=m;
       } finally{b.disabled=false;}
