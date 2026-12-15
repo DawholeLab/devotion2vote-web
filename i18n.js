@@ -8,14 +8,14 @@
 'use strict';
 var D={
 /* ---------- portada (index) ---------- */
-"Devotion2Vote — el ciclo electoral completo, cada mes":"Devotion2Vote — the complete electoral cycle, every month",
+"Devotion2Vote — inteligencia electoral de alto nivel":"Devotion2Vote — high-level electoral intelligence",
 "Mi campaña":"My campaign",
 "Acceso":"Sign in",
 "Dawhole System · módulo electoral":"Dawhole System · electoral module",
-"El ciclo electoral completo,":"The complete electoral cycle,",
-"cada mes":"every month",
-", para quien no puede pagarlo por partes.":", for those who cannot afford it piece by piece.",
-"Devotion2Vote recibe bases de datos y devuelve transferencia de voto, segmentación en tres niveles, estrategia, piezas, pauta y medición. Un solo sistema con las herramientas encadenadas, y una persona que firma cada etapa.":"Devotion2Vote takes in databases and returns vote transfer, three-level segmentation, strategy, creative pieces, media plan and measurement. One system with its tools chained together, and a person who signs off on every stage.",
+"Inteligencia electoral de alto nivel,":"High-level electoral intelligence,",
+"supervisada":"overseen",
+" por quienes mejor conocen el oficio.":" by those who know the craft best.",
+"Devotion2Vote es una plataforma de análisis de datos electorales de alta complejidad: transferencia de voto, segmentación en tres niveles, estrategia, piezas, pauta y medición, encadenadas en un solo sistema y firmadas en cada etapa por los mejores profesionales del gremio. Una herramienta poderosa para el análisis y la planificación estratégica, para el seguimiento de las acciones táctico-estratégicas y para trazar la hoja de ruta de la inteligencia electoral de cada campaña.":"Devotion2Vote is a platform for high-complexity electoral data analysis: vote transfer, three-level segmentation, strategy, creative pieces, media planning and measurement, chained in a single system and signed off at every stage by the best professionals in the field. A powerful tool for analysis and strategic planning, for tracking tactical and strategic actions, and for charting the electoral-intelligence roadmap of every campaign.",
 "Entrar a la Sala de Control":"Enter the Control Room",
 "Sala de clientes · Mi campaña":"Client room · My campaign",
 "Instalar la app en tu móvil":"Install the app on your phone",
@@ -34,7 +34,7 @@ var D={
 "Medición":"Measurement",
 "Eficiencia y eficacia por segmento; el aprendizaje reescribe el ciclo siguiente.":"Efficiency and effectiveness per segment; what is learned rewrites the next cycle.",
 "Para quién":"Who it is for",
-"Municipios, candidaturas y equipos de estrategia con intención electoral y sin presupuesto para investigación ad hoc. Acceso mensual, en ciclos cortos, con datos nacionales y regionales generados por la casa en cada país donde opera.":"Municipalities, candidacies and strategy teams with electoral ambitions and no budget for ad hoc research. Monthly access, in short cycles, with national and regional data produced in-house in every country where it operates.",
+"Candidaturas, partidos, gobiernos y equipos de estrategia que necesitan leer el electorado con rigor y decidir sobre datos propios y actuales. Acceso mensual, en ciclos cortos, con datos nacionales y regionales generados por la casa en cada país donde opera.":"Candidacies, parties, governments and strategy teams that need to read the electorate rigorously and decide on their own, current data. Monthly access, in short cycles, with national and regional data produced in-house in every country where it operates.",
 "Detrás está DANTE, la inteligencia analítica de Dawhole, entrenada en el método por quien lo diseñó y supervisada por personas con nombre.":"Behind it is DANTE, Dawhole's analytical intelligence, trained in the method by the person who designed it and supervised by people with names.",
 "Cómo trabaja":"How it works",
 "«El método no se memoriza: se inscribe.»":"“The method is not memorised: it is written in.”",
