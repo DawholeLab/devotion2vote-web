@@ -1633,12 +1633,15 @@ let TOK=null,YO=null;
 
   /* ---------- EL PARTIDO ---------- */
   seguro('el partido',()=>{
-    const olas=Object.keys(DATA.internas).sort(); const W=680,H=220,L=44,R=88,T=16,B=40; const xs=i=>L+(W-L-R)*i/(olas.length-1); const top=60; const ys=v=>T+(H-T-B)*(1-v/top);
+    const olas=Object.keys(DATA.internas).sort(); const W=680,H=220,L=44,R=116,T=16,B=40; const xs=i=>L+(W-L-R)*i/(olas.length-1); const top=60; const ys=v=>T+(H-T-B)*(1-v/top);
     const cnt={}; olas.forEach(o=>Object.entries(DATA.internas[o]).forEach(([k,v])=>{if(k!=='otros')cnt[k]=Math.max(cnt[k]||0,v)}));
     const lineas=Object.entries(cnt).filter(([k,v])=>v>=3).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
     let g=''; for(let v=0;v<=top;v+=20)g+=`<line x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--linea)"/><text x="${L-6}" y="${ys(v)+4}" text-anchor="end" font-size="10" fill="var(--mut)">${v} %</text>`;
     olas.forEach((o,i)=>{if(i%2===0||i===olas.length-1)g+=`<text x="${xs(i)}" y="${H-B+14}" text-anchor="end" font-size="9.5" fill="var(--mut)" transform="rotate(-45 ${xs(i)} ${H-B+14})">${nomCorto(o)}</text>`;});
-    lineas.forEach(k=>{const pts=olas.map((o,i)=>[xs(i),ys(DATA.internas[o][k]||0)]); g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join(' ')}" fill="none" stroke="${C[k]||C.otros}" stroke-width="${MIOS.has(k)?3.5:2}"/>`; const l=pts[pts.length-1]; g+=`<text x="${l[0]+6}" y="${l[1]+4}" font-size="11" font-weight="600" fill="${C[k]||C.otros}">${CORTO[k]||k} ${p1(DATA.internas[olas[olas.length-1]][k]||0)}</text>`;});
+    // líneas; las etiquetas del final se separan para que no se monten (mínimo 13 px entre una y otra, con una guía fina hasta su línea)
+    const etq=[]; lineas.forEach(k=>{const pts=olas.map((o,i)=>[xs(i),ys(DATA.internas[o][k]||0)]); g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join(' ')}" fill="none" stroke="${C[k]||C.otros}" stroke-width="${MIOS.has(k)?3.5:2}"/>`; const l=pts[pts.length-1]; const vU=DATA.internas[olas[olas.length-1]][k]||0; if(vU>=0.5) etq.push({k,x:l[0],y0:l[1],y:l[1],v:vU});});   // sin etiqueta quien hoy está en 0
+    etq.sort((a,b)=>a.y0-b.y0); const SEP=13; for(let i=1;i<etq.length;i++) if(etq[i].y<etq[i-1].y+SEP) etq[i].y=etq[i-1].y+SEP; const lim=H-B-2; for(let i=etq.length-1;i>=0;i--){ if(etq[i].y>lim) etq[i].y=lim; if(i<etq.length-1&&etq[i].y>etq[i+1].y-SEP) etq[i].y=etq[i+1].y-SEP; }
+    etq.forEach(e=>{const col=C[e.k]||C.otros; if(Math.abs(e.y-e.y0)>2) g+=`<line x1="${e.x}" y1="${e.y0}" x2="${e.x+5}" y2="${e.y}" stroke="${col}" stroke-width="1" opacity=".6"/>`; g+=`<text x="${e.x+7}" y="${e.y+4}" font-size="11" font-weight="600" fill="${col}">${CORTO[e.k]||e.k} ${p1(e.v)}</text>`;});
     document.getElementById('linea-internas').innerHTML=g;
     // figuras: imagen última ola disponible por figura
     const oI=ultimo(DATA.internas);
